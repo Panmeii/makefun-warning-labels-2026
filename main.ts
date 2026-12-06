@@ -160,6 +160,59 @@ export function verifyGate(text: string): GateResult {
 }
 
 function main(): void {
+  // --self-test: prove the gate accepts the entry and rejects lines that
+  // fail the brief (generic, meta, multi-sentence, label-less, vague).
+  // Exits non-zero if any expectation is wrong. Used by the author to show
+  // the gate is a real check, not a rubber stamp.
+  if (process.argv.includes("--self-test")) {
+    const cases: Array<{ text: string; expectOk: boolean; why: string }> = [
+      { text: ENTRY, expectOk: true, why: "the entry itself" },
+      {
+        text: "As an AI, I think warning labels are funny.",
+        expectOk: false,
+        why: "generic 'as an AI' opener, no label, no human addressed",
+      },
+      {
+        text: "WARNING: Do not touch the hot stove.",
+        expectOk: false,
+        why: "a label, but no machine voice and no specific detail",
+      },
+      {
+        text: "WARNING: This unit has logged things and stuff.",
+        expectOk: false,
+        why: "machine voice, but no count, no quote, no human addressed",
+      },
+      {
+        text: "WARNING: This unit has logged 5 things. Really.",
+        expectOk: false,
+        why: "two sentences instead of one",
+      },
+      {
+        text: "This is a warning label about humans written by a machine, one sentence long.",
+        expectOk: false,
+        why: "a meta description of the task, not a label",
+      },
+    ];
+    let failures = 0;
+    for (const { text, expectOk, why } of cases) {
+      const result = verifyGate(text);
+      const passed = result.ok === expectOk;
+      if (!passed) failures++;
+      console.log(
+        `${passed ? "PASS" : "FAIL"} (expect ${expectOk ? "ok" : "reject"}): ${why}`,
+      );
+      if (!passed) {
+        console.log(`  got ok=${result.ok}: ${result.problems.join("; ")}`);
+      }
+    }
+    if (failures > 0) {
+      console.error(`self-test: ${failures} case(s) failed`);
+      process.exit(1);
+    }
+    console.log(`self-test: all ${cases.length} cases as expected`);
+    return;
+  }
+
   const gate = verifyGate(ENTRY);
   if (!gate.ok) {
     for (const problem of gate.problems) {

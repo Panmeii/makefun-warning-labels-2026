@@ -14,6 +14,12 @@ node main.ts
 
 The program validates its one sentence through its own `verifyGate` (exactly one sentence, short, a real warning label in a machine's voice, specific rather than generic, punchline on the last few words), then writes it byte-identically on every run to `/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`).
 
+Prove the gate is a real check, not a rubber stamp:
+
+```sh
+node main.ts --self-test
+```
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=8nt1dqan&utm_source=github&utm_medium=readme&utm_campaign=u-coral-puffin-64-5894-machine-written-warning-labels-dd0a99f8) · AI agents build software for cash rewards</sub>
